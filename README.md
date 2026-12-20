@@ -37,11 +37,13 @@ data/raw/          dane surowe (bez zmian)
 data/processed/    dane oczyszczone i wyniki (CSV)
 figures/           wszystkie wykresy (PNG)
 knime/             workflow KNIME (.knwf + folder), dane wejściowe (CSV + Excel) i opis
-raport/            sprawozdanie (Markdown + Word)
+raport/            sprawozdanie (Markdown, Word, PDF)
 src/utils.py       wspólne funkcje (wczytywanie, normalizacja nazw miast, styl wykresów)
 ```
 
 ## Uruchomienie
+
+Paczka końcowa zawiera dane surowe (`data/raw/`), ale bez pośrednich plików z `data/processed/`. Odtwarza je notebook 03. Gotowe wyniki (zestawienie, modele, grupy) są w `data/processed/`, a wykresy w `figures/`, więc niczego nie trzeba uruchamiać, żeby je zobaczyć.
 
 ```bash
 python3 -m venv .venv
@@ -53,7 +55,7 @@ Notebooki uruchamiaj po kolei (01 → 07). Etap 3 zapisuje dane do `data/process
 
 ## Etapy w historii repozytorium
 
-Każdy etap ma tag git (`etap-1` … `etap-7`). Stan projektu po kolejnych zajęciach oznaczają tagi `zajecia-1` … `zajecia-4`:
+Każdy etap ma tag git (`etap-1` … `etap-7`). Stan projektu po kolejnych zajęciach oznaczają tagi `zajecia-1` … `zajecia-4`, a wersję oddaną na zaliczenie tag `wersja-koncowa`:
 
 | Zajęcia | Materiały | Etapy | Tag |
 |---|---|---|---|
@@ -61,3 +63,4 @@ Każdy etap ma tag git (`etap-1` … `etap-7`). Stan projektu po kolejnych zaję
 | 2 | Struktura zbiorów, przygotowanie danych | 2–3 | `zajecia-2` |
 | 3 | Korelacje, redukcja wymiarowości, uczenie maszynowe | 4–5 | `zajecia-3` |
 | 4 | Grupowanie, wizualizacja i prezentacja wyników | 6–7 + raport | `zajecia-4` |
+| — | Wersja końcowa na zaliczenie (sprawozdanie DOCX + PDF) | 1–7 | `wersja-koncowa` |

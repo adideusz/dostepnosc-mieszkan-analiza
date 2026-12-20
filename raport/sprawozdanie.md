@@ -3,6 +3,7 @@
 **Przedmiot:** Metody analizy, przetwarzania i wizualizacji danych
 **Prowadząca:** mgr Paulina Kuśmierz
 **Autorzy:** Adrian Tusiński, Aleksander Klank
+**Data:** grudzień 2026
 **Narzędzia:** Python 3 (pandas, numpy, scikit-learn, scipy, matplotlib, seaborn), Jupyter, KNIME Analytics Platform
 
 ---

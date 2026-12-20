@@ -14,6 +14,8 @@ from pathlib import Path
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +57,37 @@ def add_table(doc: Document, rows: list[str]) -> None:
     doc.add_paragraph()
 
 
+def restart_numbering(doc: Document, paragraph) -> int:
+    """Nowa lista numerowana od 1 (styl List Number domyślnie ciągnie numerację przez cały dokument)."""
+    numbering = doc.part.numbering_part.element
+    style_num_id = doc.styles["List Number"].element.pPr.numPr.numId.val
+    abstract_id = next(
+        n.find(qn("w:abstractNumId")).get(qn("w:val"))
+        for n in numbering.findall(qn("w:num"))
+        if n.get(qn("w:numId")) == str(style_num_id)
+    )
+    new_id = max(int(n.get(qn("w:numId"))) for n in numbering.findall(qn("w:num"))) + 1
+    num = OxmlElement("w:num")
+    num.set(qn("w:numId"), str(new_id))
+    abstract = OxmlElement("w:abstractNumId")
+    abstract.set(qn("w:val"), abstract_id)
+    num.append(abstract)
+    override = OxmlElement("w:lvlOverride")
+    override.set(qn("w:ilvl"), "0")
+    start = OxmlElement("w:startOverride")
+    start.set(qn("w:val"), "1")
+    override.append(start)
+    num.append(override)
+    numbering.append(num)
+    return new_id
+
+
+def set_num(paragraph, num_id: int) -> None:
+    num_pr = paragraph._p.get_or_add_pPr().get_or_add_numPr()
+    num_pr.get_or_add_ilvl().val = 0
+    num_pr.get_or_add_numId().val = num_id
+
+
 def main() -> None:
     doc = Document()
     style = doc.styles["Normal"]
@@ -65,6 +98,7 @@ def main() -> None:
         section.top_margin = section.bottom_margin = Cm(2)
 
     lines = SRC.read_text(encoding="utf-8").splitlines()
+    list_num_id = None
     i = 0
     while i < len(lines):
         line = lines[i].rstrip()
@@ -99,7 +133,11 @@ def main() -> None:
         elif re.match(r"^\s*-\s+", line):
             add_runs(doc.add_paragraph(style="List Bullet"), re.sub(r"^\s*-\s+", "", line))
         elif re.match(r"^\d+\.\s+", line):
-            add_runs(doc.add_paragraph(style="List Number"), re.sub(r"^\d+\.\s+", "", line))
+            para = doc.add_paragraph(style="List Number")
+            if line.startswith("1. ") or list_num_id is None:
+                list_num_id = restart_numbering(doc, para)
+            set_num(para, list_num_id)
+            add_runs(para, re.sub(r"^\d+\.\s+", "", line))
         else:
             add_runs(doc.add_paragraph(), line)
         i += 1
